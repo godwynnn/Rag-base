@@ -24,9 +24,9 @@ os.environ["PATH"] = (
 from unstructured.chunking.title import chunk_by_title
 
 try:
-    from multimodal.partition import partition_document, print_elements
+    from multimodal.partition import partition_document, print_elements, validate_elements
 except ImportError:
-    from partition import partition_document, print_elements
+    from partition import partition_document, print_elements, validate_elements
 
 
 load_dotenv()
@@ -65,17 +65,20 @@ def create_chunks_by_title(
 if __name__ == "__main__":
     doc_path = (Path(__file__).resolve().parent / DOCUMENT_PATH).resolve()
     elements = partition_document(doc_path)
-    # print_elements(elements)
-    chunks = create_chunks_by_title(elements)
+    valid_elements = validate_elements(elements)
+    # for idx,element in enumerate(valid_elements):
+    #     print(f"partition {idx} - {element.to_dict()}")
+
+    chunks = create_chunks_by_title(valid_elements)
     for idx, chunk in enumerate(chunks):
         print(f"✅ Created {idx}: {chunk} chunks")
-    # All unique types
-    # set([str(type(chunk)) for chunk in chunks])
-    # View a single chunk
-    print(chunks[2].to_dict())
+    # # All unique types
+    # # set([str(type(chunk)) for chunk in chunks])
+    # # View a single chunk
+    # print(chunks[2].to_dict())
 
     # View original elements
-    print(chunks[2].metadata.orig_elements[-1].to_dict())
-    print(chunks[4].metadata.orig_elements[-1].to_dict())
+    # print(chunks[2].metadata.orig_elements[-1].to_dict())
+    # print(chunks[4].metadata.orig_elements[-1].to_dict())
     # Note: 4th chunk has the first image + 11th chunk has the first table in the sample PDFprint(chunks)
         
