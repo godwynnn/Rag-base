@@ -1,0 +1,81 @@
+import os
+from dotenv import load_dotenv
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_openai import OpenAIEmbeddings
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_chroma import Chroma
+
+
+from pathlib import Path
+
+import shutil
+
+TESSERACT_DIR = r"C:\Program Files\Tesseract-OCR"
+
+os.environ["PATH"] = (
+    TESSERACT_DIR + os.pathsep + os.environ.get("PATH", "")
+)
+
+# print("Tesseract:", shutil.which("tesseract"))
+
+# Unstructured for document parsing
+from unstructured.chunking.title import chunk_by_title
+
+try:
+    from multimodal.partition import partition_document, print_elements
+except ImportError:
+    from partition import partition_document, print_elements
+
+
+load_dotenv()
+
+DOCUMENT_PATH = "../docs/stem.pdf"
+CHROMA_DB_DIR = "chroma_multimodal_db"
+EMBEDDING_MODEL = "gemini-embedding-2-preview"
+
+
+
+def create_chunks_by_title(
+    elements,
+    max_characters: int = 1500,
+    new_after_n_chars: int = 1200,
+    combine_text_under_n_chars: int = 300,
+):
+    """Create intelligent chunks using title-based strategy."""
+    print("🔨 Creating smart chunks...")
+
+    chunks = chunk_by_title(
+        elements,
+        max_characters=max_characters,  # Hard limit per chunk
+        new_after_n_chars=new_after_n_chars,  # Soft limit to start a new chunk
+        combine_text_under_n_chars=combine_text_under_n_chars,  # Merge tiny sections
+        multipage_sections=True,  # Keep sections intact across page breaks
+        include_orig_elements=True,  # Preserve original Table/Image elements in metadata
+        overlap=150,  # Overlap when splitting oversized elements
+    )
+
+    print(f"✅ Created {len(chunks)} chunks")
+    return chunks
+
+# Create chunks
+
+
+if __name__ == "__main__":
+    doc_path = (Path(__file__).resolve().parent / DOCUMENT_PATH).resolve()
+    elements = partition_document(doc_path)
+    # print_elements(elements)
+    chunks = create_chunks_by_title(elements)
+    for idx, chunk in enumerate(chunks):
+        print(f"✅ Created {idx}: {chunk} chunks")
+    # All unique types
+    # set([str(type(chunk)) for chunk in chunks])
+    # View a single chunk
+    print(chunks[2].to_dict())
+
+    # View original elements
+    print(chunks[2].metadata.orig_elements[-1].to_dict())
+    print(chunks[4].metadata.orig_elements[-1].to_dict())
+    # Note: 4th chunk has the first image + 11th chunk has the first table in the sample PDFprint(chunks)
+        

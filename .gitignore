@@ -1,0 +1,79 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Build and distribution
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Logs
+*.log
+logs/
+
+# RAG and vector database storage
+chroma_db/
+*chroma_db
+storage/
+vector_store/
+embeddings/
+*.faiss
+
+# Uploaded and processed documents
+uploads/
+processed/
+documents/
+*.pdf
+*.docx
+*.xlsx
+*.pptx
+
+# OCR and temporary files
+temp/
+tmp/
+*.hocr
+*.tif
+*.tiff
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Docker
+.docker/
+
+# LangChain debugging
+.langchain/
