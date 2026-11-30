@@ -122,3 +122,35 @@ The application can be containerized using Docker, with Tesseract OCR and Popple
 ## License
 
 This project is available for educational and development purposes. Add your preferred open-source license as needed.
+
+## Project Structure
+
+- `main.py` — Standard text RAG pipeline: loads `docs/stem.pdf`, embeds chunks into `chroma_db/`, retrieves relevant chunks, and generates answers.
+- `multimodal/partition.py` — `hi_res` PDF partitioning (`partition_document`) and element classification validation (`validate_elements`) to fix misclassified `Title`, `NarrativeText`, `Text`, and `ListItem` elements.
+- `multimodal/summarise.py` — Separates chunk content types (`content_types_seperator`) and summarises multimodal chunks containing tables or images (`summarise_by_ai`, `summarise_chunks`) into LangChain `Document`s.
+- `multimodal/multimodal_main.py` — Orchestrates the multimodal pipeline: partition → validate → title-based chunking (`chunk_by_title`) → summarise.
+
+## Setup
+
+1. **Activate the virtual environment**
+   ```bash
+   venv\Scripts\activate
+   ```
+2. **Configure `.env`**
+   ```env
+   GOOGLE_API_KEY=your_google_api_key
+   ```
+3. **System dependencies (for `hi_res` multimodal partitioning)**
+   - **Tesseract OCR** (e.g. `C:\Program Files\Tesseract-OCR`) and **Poppler** on `PATH`.
+
+## Usage
+
+**Standard RAG (`main.py`):**
+```bash
+python main.py
+```
+
+**Multimodal Pipeline (`multimodal/multimodal_main.py`):**
+```bash
+python multimodal/multimodal_main.py
+```
