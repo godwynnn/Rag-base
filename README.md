@@ -119,9 +119,6 @@ The application can be containerized using Docker, with Tesseract OCR and Popple
 - Improved retrieval with reranking.
 - Multi-document conversational querying.
 
-## License
-
-This project is available for educational and development purposes. Add your preferred open-source license as needed.
 
 ## Project Structure
 
@@ -154,3 +151,9 @@ python main.py
 ```bash
 python multimodal/multimodal_main.py
 ```
+
+
+## License
+
+This project is available for educational and development purposes. Add your preferred open-source license as needed.
+
