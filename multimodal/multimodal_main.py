@@ -34,7 +34,7 @@ except ImportError:
 load_dotenv()
 
 DOCUMENT_PATH = "../docs/stem.pdf"
-CHROMA_DB_DIR = "chroma_multimodal_db"
+CHROMA_DB_DIR = "chroma_db/chroma_multimodal_db"
 EMBEDDING_MODEL = "gemini-embedding-2-preview"
 
 
@@ -61,6 +61,22 @@ def create_chunks_by_title(
     print(f"✅ Created {len(chunks)} chunks")
     return chunks
 
+
+def create_vector_store(documents, persist_directory: str = CHROMA_DB_DIR) -> Chroma:
+    """Embed summarised documents and persist them in ChromaDB."""
+    print(f"🔮 Creating embeddings and storing in '{persist_directory}'...")
+
+    embeddings = GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
+    vectorstore = Chroma.from_documents(
+        documents=documents,
+        embedding=embeddings,
+        persist_directory=persist_directory,
+        collection_metadata={"hnsw:space": "cosine"},
+    )
+
+    print(f"✅ Stored {len(documents)} documents in '{persist_directory}'")
+    return vectorstore
+
 # Create chunks
 
 
@@ -72,16 +88,18 @@ if __name__ == "__main__":
     #     print(f"partition {idx} - {element.to_dict()}")
 
     chunks = create_chunks_by_title(valid_elements)
+    # print(chunks[7].metadata.orig_elements)
+    # print(chunks[6].to_dict())
     documents = summarise_chunks(chunks)
-    for idx, doc in enumerate(documents, start=1):
-        print(f"\n--- Document {idx} (tables={doc.metadata['has_tables']}, images={doc.metadata['has_images']}) ---")
-        print(doc.page_content[:300] + ("..." if len(doc.page_content) > 300 else ""))
+    vectorstore = create_vector_store(documents)
+    # for idx, doc in enumerate(documents, start=1):
+    #     print(f"\n--- Document {idx} (tables={doc.metadata['has_tables']}, images={doc.metadata['has_images']}) ---")
+    #     print(doc.page_content[:300] + ("..." if len(doc.page_content) > 300 else ""))
     # for idx, chunk in enumerate(chunks):
     #     print(f"✅ Created {idx}: {chunk} chunks")
     # # All unique types
     # # set([str(type(chunk)) for chunk in chunks])
     # # View a single chunk
-    # print(chunks[8].to_dict())
-    # print(chunks[9].to_dict())
+    
     # print(chunks[2].metadata.orig_elements[-1].to_dict())
 
